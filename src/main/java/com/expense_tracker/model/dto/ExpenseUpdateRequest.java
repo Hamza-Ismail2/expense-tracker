@@ -11,4 +11,5 @@ public class ExpenseUpdateRequest {
     private BigDecimal amount;
     private LocalDate date;
     private Category category;
+    private java.util.List<Long> tagIds; // Tag IDs to associate with expense
 }

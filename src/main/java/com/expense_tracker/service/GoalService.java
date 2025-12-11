@@ -2,6 +2,8 @@ package com.expense_tracker.service;
 
 import com.expense_tracker.model.Goal;
 import com.expense_tracker.model.GoalStatus;
+import com.expense_tracker.model.NotificationType;
+import com.expense_tracker.model.NotificationPriority;
 import com.expense_tracker.model.User;
 import com.expense_tracker.model.dto.GoalContributionDTO;
 import com.expense_tracker.model.dto.GoalDTO;
@@ -21,6 +23,7 @@ public class GoalService {
     
     private final GoalRepository goalRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
     
     @Transactional
     public GoalDTO createGoal(GoalDTO dto, String email) {
@@ -118,11 +121,51 @@ public class GoalService {
             throw new RuntimeException("Unauthorized");
         }
         
-        BigDecimal newAmount = goal.getCurrentAmount().add(contributionDTO.getAmount());
+        BigDecimal oldAmount = goal.getCurrentAmount();
+        BigDecimal newAmount = oldAmount.add(contributionDTO.getAmount());
         goal.setCurrentAmount(newAmount);
         
-        if (newAmount.compareTo(goal.getTargetAmount()) >= 0) {
+        // Check for milestone (50%, 75%, 90%)
+        BigDecimal progress = newAmount.divide(goal.getTargetAmount(), 4, BigDecimal.ROUND_HALF_UP)
+                .multiply(BigDecimal.valueOf(100));
+        BigDecimal oldProgress = oldAmount.divide(goal.getTargetAmount(), 4, BigDecimal.ROUND_HALF_UP)
+                .multiply(BigDecimal.valueOf(100));
+        
+        if (progress.compareTo(BigDecimal.valueOf(50)) >= 0 && oldProgress.compareTo(BigDecimal.valueOf(50)) < 0) {
+            notificationService.createNotification(
+                user,
+                "Goal Milestone",
+                String.format("You've reached 50%% of your goal '%s'! Keep it up!", goal.getName()),
+                NotificationType.GOAL_MILESTONE,
+                NotificationPriority.NORMAL
+            );
+        } else if (progress.compareTo(BigDecimal.valueOf(75)) >= 0 && oldProgress.compareTo(BigDecimal.valueOf(75)) < 0) {
+            notificationService.createNotification(
+                user,
+                "Goal Milestone",
+                String.format("You're 75%% there! Goal '%s' is almost complete!", goal.getName()),
+                NotificationType.GOAL_MILESTONE,
+                NotificationPriority.NORMAL
+            );
+        } else if (progress.compareTo(BigDecimal.valueOf(90)) >= 0 && oldProgress.compareTo(BigDecimal.valueOf(90)) < 0) {
+            notificationService.createNotification(
+                user,
+                "Goal Milestone",
+                String.format("Almost there! Goal '%s' is 90%% complete!", goal.getName()),
+                NotificationType.GOAL_MILESTONE,
+                NotificationPriority.HIGH
+            );
+        }
+        
+        if (newAmount.compareTo(goal.getTargetAmount()) >= 0 && goal.getStatus() != GoalStatus.COMPLETED) {
             goal.setStatus(GoalStatus.COMPLETED);
+            notificationService.createNotification(
+                user,
+                "Goal Achieved! 🎉",
+                String.format("Congratulations! You've achieved your goal '%s'!", goal.getName()),
+                NotificationType.GOAL_ACHIEVED,
+                NotificationPriority.HIGH
+            );
         }
         
         Goal updated = goalRepository.save(goal);

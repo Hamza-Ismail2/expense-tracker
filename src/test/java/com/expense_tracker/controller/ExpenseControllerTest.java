@@ -11,9 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -31,7 +33,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(ExpenseController.class)
+@WebMvcTest(controllers = ExpenseController.class)
 @DisplayName("ExpenseController Slice Tests")
 class ExpenseControllerTest {
 
@@ -40,6 +42,15 @@ class ExpenseControllerTest {
 
     @MockBean
     private ExpenseService expenseService;
+    
+    @MockBean
+    private com.expense_tracker.service.JwtService jwtService;
+    
+    @MockBean
+    private org.springframework.security.core.userdetails.UserDetailsService userDetailsService;
+    
+    @MockBean
+    private com.expense_tracker.repository.UserRepository userRepository;
 
     private ObjectMapper objectMapper;
     private ExpenseDTO testExpenseDTO;
@@ -134,7 +145,9 @@ class ExpenseControllerTest {
     @DisplayName("Given pagination params, when GET /api/expenses/paginated, then returns paginated response")
     void givenPaginationParams_whenGetExpensesPaginated_thenReturnsPaginatedResponse() throws Exception {
         // Given
-        Page<ExpenseDTO> expensePage = new PageImpl<>(Arrays.asList(testExpenseDTO));
+        java.util.ArrayList<ExpenseDTO> content = new java.util.ArrayList<>();
+        content.add(testExpenseDTO);
+        Page<ExpenseDTO> expensePage = new PageImpl<>(content, PageRequest.of(0, 10), 1);
         when(expenseService.getAllExpensesPaginated(anyInt(), anyInt(), anyString(), anyString()))
                 .thenReturn(expensePage);
 
@@ -258,7 +271,7 @@ class ExpenseControllerTest {
 
     @Test
     @WithMockUser(username = "test@example.com")
-    @DisplayName("Given date range, when GET /api/expenses/date-range, then returns filtered expenses")
+    @DisplayName("Given date range, when GET /api/expenses/filter, then returns filtered expenses")
     void givenDateRange_whenGetExpensesByDateRange_thenReturnsFilteredExpenses() throws Exception {
         // Given
         LocalDate startDate = LocalDate.of(2024, 1, 1);
@@ -269,7 +282,7 @@ class ExpenseControllerTest {
                 .thenReturn(expenses);
 
         // When & Then
-        mockMvc.perform(get("/api/expenses/date-range")
+        mockMvc.perform(get("/api/expenses/filter")
                         .param("start", "2024-01-01")
                         .param("end", "2024-12-31")
                         .contentType(MediaType.APPLICATION_JSON))

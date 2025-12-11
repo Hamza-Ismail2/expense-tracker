@@ -23,16 +23,16 @@ public class CategoryController {
 
     private final CategoryService service;
 
-    @PostMapping
-    @Operation(summary = "Create category", description = "Create a custom expense category")
-    public ResponseEntity<CategoryDTO> create(@RequestBody CategoryDTO dto) {
-        return ResponseEntity.ok(service.createCategory(dto));
-    }
-
     @GetMapping
-    @Operation(summary = "Get all categories", description = "Get list of all available expense categories")
+    @Operation(summary = "Get all categories", description = "Get list of all expense categories (returns default predefined categories)")
     public ResponseEntity<List<CategoryDTO>> getAll() {
         return ResponseEntity.ok(service.getAllCategories());
+    }
+    
+    @GetMapping("/my-categories")
+    @Operation(summary = "Get my customized categories", description = "Get list of categories with your personal customizations applied")
+    public ResponseEntity<List<CategoryDTO>> getMyCategoriesCustomized(Authentication authentication) {
+        return ResponseEntity.ok(service.getAllCategoriesForUser(authentication.getName()));
     }
 
     @GetMapping("/{category}")
@@ -40,17 +40,22 @@ public class CategoryController {
     public ResponseEntity<CategoryDTO> getByName(@PathVariable Category category) {
         return ResponseEntity.ok(service.getCategoryByName(category));
     }
-
-    @PutMapping("/{category}")
-    public ResponseEntity<CategoryDTO> update(
+    
+    @PutMapping("/{category}/customize")
+    @Operation(summary = "Customize category", description = "Customize display name, icon, color, and description for a category (only affects your view)")
+    public ResponseEntity<CategoryDTO> customizeCategory(
             @PathVariable Category category,
-            @RequestBody CategoryDTO dto) {
-        return ResponseEntity.ok(service.updateCategory(category, dto));
+            @RequestBody CategoryDTO dto,
+            Authentication authentication) {
+        return ResponseEntity.ok(service.customizeCategory(category, dto, authentication.getName()));
     }
-
-    @DeleteMapping("/{category}")
-    public ResponseEntity<Void> delete(@PathVariable Category category) {
-        service.deleteCategory(category);
+    
+    @DeleteMapping("/{category}/customize")
+    @Operation(summary = "Reset category customization", description = "Reset a category to its default appearance")
+    public ResponseEntity<Void> resetCustomization(
+            @PathVariable Category category,
+            Authentication authentication) {
+        service.resetCategoryCustomization(category, authentication.getName());
         return ResponseEntity.noContent().build();
     }
 

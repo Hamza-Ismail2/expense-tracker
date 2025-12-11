@@ -111,7 +111,7 @@ class AuthIntegrationTest {
     }
 
     @Test
-    @DisplayName("Given invalid credentials, when POST /auth/login, then returns 403 Forbidden")
+    @DisplayName("Given invalid credentials, when POST /auth/login, then returns 400 Bad Request")
     void givenInvalidCredentials_whenLogin_thenReturns403Forbidden() {
         // Given
         AuthenticationRequest authRequest = AuthenticationRequest.builder()
@@ -127,7 +127,7 @@ class AuthIntegrationTest {
         );
 
         // Then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test

@@ -116,4 +116,22 @@ public class ExpenseController {
             Authentication authentication) {
         return ResponseEntity.ok(service.getRecentExpenses(limit, authentication.getName()));
     }
+
+    @PostMapping("/{id}/tags")
+    @Operation(summary = "Add tags to expense", description = "Add one or more tags to an existing expense")
+    public ResponseEntity<ExpenseDTO> addTagsToExpense(
+            @PathVariable Long id,
+            @RequestBody List<Long> tagIds,
+            Authentication authentication) {
+        return ResponseEntity.ok(service.addTagsToExpense(id, tagIds, authentication.getName()));
+    }
+
+    @DeleteMapping("/{id}/tags/{tagId}")
+    @Operation(summary = "Remove tag from expense", description = "Remove a specific tag from an expense")
+    public ResponseEntity<ExpenseDTO> removeTagFromExpense(
+            @PathVariable Long id,
+            @PathVariable Long tagId,
+            Authentication authentication) {
+        return ResponseEntity.ok(service.removeTagFromExpense(id, tagId, authentication.getName()));
+    }
 }

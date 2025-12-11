@@ -6,6 +6,7 @@ import com.expense_tracker.model.dto.CategoryTotalDTO;
 import com.expense_tracker.model.dto.ExpenseDTO;
 import com.expense_tracker.repository.BudgetRepository;
 import com.expense_tracker.repository.ExpenseRepository;
+import com.expense_tracker.repository.TagRepository;
 import com.expense_tracker.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -44,6 +45,12 @@ class ExpenseServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private TagRepository tagRepository;
+
+    @Mock
+    private NotificationService notificationService;
 
     @Mock
     private SecurityContext securityContext;
@@ -85,10 +92,11 @@ class ExpenseServiceTest {
                 .date(LocalDate.now())
                 .category(testCategory)
                 .user(testUser)
+                .tags(new java.util.HashSet<>())
                 .build();
         // Simulate ID being set by JPA
         try {
-            java.lang.reflect.Field idField = testExpense.getClass().getDeclaredField("id");
+            java.lang.reflect.Field idField = testExpense.getClass().getSuperclass().getDeclaredField("id");
             idField.setAccessible(true);
             idField.set(testExpense, 1L);
         } catch (Exception e) {
@@ -96,14 +104,14 @@ class ExpenseServiceTest {
         }
 
         SecurityContextHolder.setContext(securityContext);
-        when(securityContext.getAuthentication()).thenReturn(authentication);
-        when(authentication.getName()).thenReturn(testUser.getEmail());
     }
 
     @Test
     @DisplayName("Given valid expense DTO, when addExpense called, then expense is saved successfully")
     void givenValidExpenseDTO_whenAddExpense_thenExpenseSaved() {
         // Given
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn(testUser.getEmail());
         when(userRepository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
         when(budgetRepository.findByUserAndCategory(testUser, testCategory)).thenReturn(Optional.empty());
         when(expenseRepository.save(any(Expense.class))).thenReturn(testExpense);
@@ -134,6 +142,8 @@ class ExpenseServiceTest {
 
         BigDecimal currentSpent = new BigDecimal("400.00");
 
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn(testUser.getEmail());
         when(userRepository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
         when(budgetRepository.findByUserAndCategory(testUser, testCategory)).thenReturn(Optional.of(budget));
         when(expenseRepository.sumAmountByUserAndCategory(testUser, testCategory)).thenReturn(currentSpent);
@@ -166,6 +176,8 @@ class ExpenseServiceTest {
                 .category(testCategory)
                 .build();
 
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn(testUser.getEmail());
         when(userRepository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
         when(budgetRepository.findByUserAndCategory(testUser, testCategory)).thenReturn(Optional.of(budget));
         when(expenseRepository.sumAmountByUserAndCategory(testUser, testCategory)).thenReturn(currentSpent);
@@ -188,6 +200,8 @@ class ExpenseServiceTest {
                 .user(testUser)
                 .build();
 
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn(testUser.getEmail());
         when(userRepository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
         when(budgetRepository.findByUserAndCategory(testUser, testCategory)).thenReturn(Optional.of(budget));
         when(expenseRepository.sumAmountByUserAndCategory(testUser, testCategory)).thenReturn(null);
@@ -205,6 +219,8 @@ class ExpenseServiceTest {
     @DisplayName("Given user not found, when addExpense called, then RuntimeException is thrown")
     void givenUserNotFound_whenAddExpense_thenThrowsRuntimeException() {
         // Given
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn(testUser.getEmail());
         when(userRepository.findByEmail(testUser.getEmail())).thenReturn(Optional.empty());
 
         // When & Then
@@ -222,6 +238,8 @@ class ExpenseServiceTest {
         List<Expense> expenses = Arrays.asList(testExpense);
         Page<Expense> expensePage = new PageImpl<>(expenses);
 
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn(testUser.getEmail());
         when(userRepository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
         when(expenseRepository.findByUser(eq(testUser), any(Pageable.class))).thenReturn(expensePage);
 
@@ -269,6 +287,9 @@ class ExpenseServiceTest {
     @DisplayName("Given valid expense ID, when deleteExpense called, then expense is deleted")
     void givenValidExpenseId_whenDeleteExpense_thenExpenseDeleted() {
         // Given
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn(testUser.getEmail());
+        SecurityContextHolder.setContext(securityContext);
         when(expenseRepository.findById(1L)).thenReturn(Optional.of(testExpense));
 
         // When
@@ -291,6 +312,9 @@ class ExpenseServiceTest {
                 .user(differentUser)
                 .build();
 
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn(testUser.getEmail());
+        SecurityContextHolder.setContext(securityContext);
         when(expenseRepository.findById(1L)).thenReturn(Optional.of(otherUserExpense));
 
         // When & Then
@@ -307,6 +331,8 @@ class ExpenseServiceTest {
         // Given
         List<Expense> expenses = Arrays.asList(testExpense);
         
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn(testUser.getEmail());
         when(userRepository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
         when(expenseRepository.findByUser(testUser)).thenReturn(expenses);
 
@@ -328,6 +354,8 @@ class ExpenseServiceTest {
         LocalDate end = LocalDate.of(2024, 12, 31);
         List<Expense> expenses = Arrays.asList(testExpense);
 
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn(testUser.getEmail());
         when(userRepository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
         when(expenseRepository.findByUserAndDateBetween(testUser, start, end)).thenReturn(expenses);
 
@@ -346,6 +374,8 @@ class ExpenseServiceTest {
         CategoryTotalDTO categoryTotal = new CategoryTotalDTO(testCategory, new BigDecimal("150.00"));
         List<CategoryTotalDTO> categoryTotals = Arrays.asList(categoryTotal);
 
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn(testUser.getEmail());
         when(userRepository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
         when(expenseRepository.countTotalByCategory(testUser)).thenReturn(categoryTotals);
 

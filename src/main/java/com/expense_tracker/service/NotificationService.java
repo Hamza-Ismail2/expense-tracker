@@ -98,6 +98,25 @@ public class NotificationService {
         return mapToDTO(saved);
     }
     
+    @Transactional
+    public NotificationDTO createNotificationManually(NotificationDTO dto, String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        
+        Notification notification = Notification.builder()
+                .title(dto.getTitle())
+                .message(dto.getMessage())
+                .type(dto.getType() != null ? dto.getType() : NotificationType.SYSTEM_NOTIFICATION)
+                .priority(dto.getPriority() != null ? dto.getPriority() : NotificationPriority.NORMAL)
+                .read(false)
+                .actionUrl(dto.getActionUrl())
+                .user(user)
+                .build();
+        
+        Notification saved = notificationRepository.save(notification);
+        return mapToDTO(saved);
+    }
+    
     private NotificationDTO mapToDTO(Notification notification) {
         return NotificationDTO.builder()
                 .id(notification.getId())
@@ -106,6 +125,8 @@ public class NotificationService {
                 .type(notification.getType())
                 .priority(notification.getPriority())
                 .read(notification.isRead())
+                .actionUrl(notification.getActionUrl())
+                .createdAt(notification.getCreatedAt())
                 .build();
     }
 }

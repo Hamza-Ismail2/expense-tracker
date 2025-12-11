@@ -55,4 +55,12 @@ public class NotificationController {
         service.markAllAsRead(authentication.getName());
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping
+    @Operation(summary = "Create notification", description = "Create a new notification manually (for demo/testing)")
+    public ResponseEntity<NotificationDTO> createNotification(
+            @RequestBody NotificationDTO dto,
+            Authentication authentication) {
+        return ResponseEntity.ok(service.createNotificationManually(dto, authentication.getName()));
+    }
 }
