@@ -1,0 +1,15 @@
+package com.expense_tracker.model;
+
+public enum NotificationType {
+    BUDGET_ALERT,
+    BUDGET_EXCEEDED,
+    GOAL_ACHIEVED,
+    GOAL_MILESTONE,
+    BILL_REMINDER,
+    RECURRING_EXPENSE_CREATED,
+    LARGE_EXPENSE_ALERT,
+    WEEKLY_SUMMARY,
+    MONTHLY_SUMMARY,
+    SYSTEM_NOTIFICATION
+}
+
