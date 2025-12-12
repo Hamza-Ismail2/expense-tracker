@@ -43,10 +43,43 @@ public class AnalyticsService {
                 ? totalExpenses.divide(BigDecimal.valueOf(transactionCount), 2, BigDecimal.ROUND_HALF_UP)
                 : BigDecimal.ZERO;
         
+        // Calculate highest and lowest expenses
+        BigDecimal highestExpense = monthlyExpenses.stream()
+                .map(Expense::getAmount)
+                .max(BigDecimal::compareTo)
+                .orElse(null);
+        
+        BigDecimal lowestExpense = monthlyExpenses.stream()
+                .map(Expense::getAmount)
+                .min(BigDecimal::compareTo)
+                .orElse(null);
+        
+        // Calculate category breakdown
+        Map<String, BigDecimal> categoryBreakdown = monthlyExpenses.stream()
+                .filter(e -> e.getCategory() != null)
+                .collect(Collectors.groupingBy(
+                        e -> e.getCategory().name(),
+                        Collectors.reducing(BigDecimal.ZERO, Expense::getAmount, BigDecimal::add)
+                ));
+        
+        // Calculate monthly trend for last 6 months
+        LocalDate sixMonthsAgo = now.minusMonths(6);
+        List<Expense> trendExpenses = expenseRepository.findByUserAndDateBetween(user, sixMonthsAgo, now);
+        
+        Map<String, BigDecimal> monthlyTrend = trendExpenses.stream()
+                .collect(Collectors.groupingBy(
+                        e -> YearMonth.from(e.getDate()).toString(),
+                        Collectors.reducing(BigDecimal.ZERO, Expense::getAmount, BigDecimal::add)
+                ));
+        
         return AnalyticsSummaryDTO.builder()
                 .totalExpenses(totalExpenses)
                 .transactionCount(transactionCount)
                 .averageExpense(averageExpense)
+                .highestExpense(highestExpense)
+                .lowestExpense(lowestExpense)
+                .categoryBreakdown(categoryBreakdown)
+                .monthlyTrend(monthlyTrend)
                 .build();
     }
     
@@ -142,10 +175,26 @@ public class AnalyticsService {
                 .map(Expense::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         
+        // Calculate category breakdown
+        Map<Category, BigDecimal> categoryMap = expenses.stream()
+                .filter(e -> e.getCategory() != null)
+                .collect(Collectors.groupingBy(
+                        Expense::getCategory,
+                        Collectors.reducing(BigDecimal.ZERO, Expense::getAmount, BigDecimal::add)
+                ));
+        
+        List<CategoryTotalDTO> categoryBreakdown = categoryMap.entrySet().stream()
+                .map(entry -> new CategoryTotalDTO(entry.getKey(), entry.getValue()))
+                .sorted((a, b) -> b.getTotalAmount().compareTo(a.getTotalAmount()))
+                .collect(Collectors.toList());
+        
         return MonthlyBreakdownDTO.builder()
                 .month(Month.of(month).name())
                 .year(year)
                 .totalExpenses(totalExpenses)
+                .totalIncome(BigDecimal.ZERO) // Income tracking not implemented yet
+                .savings(BigDecimal.ZERO.subtract(totalExpenses)) // Negative of expenses
+                .categoryBreakdown(categoryBreakdown)
                 .transactionCount(expenses.size())
                 .build();
     }
@@ -163,9 +212,26 @@ public class AnalyticsService {
                 .map(Expense::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         
+        // Calculate category breakdown
+        Map<Category, BigDecimal> categoryMap = expenses.stream()
+                .filter(e -> e.getCategory() != null)
+                .collect(Collectors.groupingBy(
+                        Expense::getCategory,
+                        Collectors.reducing(BigDecimal.ZERO, Expense::getAmount, BigDecimal::add)
+                ));
+        
+        List<CategoryTotalDTO> categoryBreakdown = categoryMap.entrySet().stream()
+                .map(entry -> new CategoryTotalDTO(entry.getKey(), entry.getValue()))
+                .sorted((a, b) -> b.getTotalAmount().compareTo(a.getTotalAmount()))
+                .collect(Collectors.toList());
+        
         return MonthlyBreakdownDTO.builder()
+                .month(null) // Null for yearly breakdown
                 .year(year)
                 .totalExpenses(totalExpenses)
+                .totalIncome(BigDecimal.ZERO) // Income tracking not implemented yet
+                .savings(BigDecimal.ZERO.subtract(totalExpenses)) // Negative of expenses
+                .categoryBreakdown(categoryBreakdown)
                 .transactionCount(expenses.size())
                 .build();
     }

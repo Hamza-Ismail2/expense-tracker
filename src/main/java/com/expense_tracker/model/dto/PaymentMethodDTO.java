@@ -21,7 +21,7 @@ public class PaymentMethodDTO {
     private String color;
     private BigDecimal creditLimit;
     private BigDecimal currentBalance;
-    private boolean isDefault;
-    private boolean active;
+    private Boolean isDefault;
+    private Boolean active;
 }
 

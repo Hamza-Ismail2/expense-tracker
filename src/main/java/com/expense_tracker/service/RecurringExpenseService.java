@@ -80,9 +80,11 @@ public class RecurringExpenseService {
         
         if (dto.getDescription() != null) expense.setDescription(dto.getDescription());
         if (dto.getAmount() != null) expense.setAmount(dto.getAmount());
+        if (dto.getCategory() != null) expense.setCategory(dto.getCategory());
         if (dto.getFrequency() != null) expense.setFrequency(dto.getFrequency());
         if (dto.getStartDate() != null) expense.setStartDate(dto.getStartDate());
         if (dto.getEndDate() != null) expense.setEndDate(dto.getEndDate());
+        if (dto.getActive() != null) expense.setActive(dto.getActive());
         
         RecurringExpense updated = recurringExpenseRepository.save(expense);
         return mapToDTO(updated);

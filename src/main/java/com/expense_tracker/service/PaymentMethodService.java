@@ -85,7 +85,10 @@ public class PaymentMethodService {
         if (dto.getLastFourDigits() != null) paymentMethod.setLastFourDigits(dto.getLastFourDigits());
         if (dto.getIcon() != null) paymentMethod.setIcon(dto.getIcon());
         if (dto.getColor() != null) paymentMethod.setColor(dto.getColor());
-        paymentMethod.setDefault(dto.isDefault());
+        if (dto.getCreditLimit() != null) paymentMethod.setCreditLimit(dto.getCreditLimit());
+        if (dto.getCurrentBalance() != null) paymentMethod.setCurrentBalance(dto.getCurrentBalance());
+        if (dto.getIsDefault() != null) paymentMethod.setDefault(dto.getIsDefault());
+        if (dto.getActive() != null) paymentMethod.setActive(dto.getActive());
         
         PaymentMethod updated = paymentMethodRepository.save(paymentMethod);
         return mapToDTO(updated);

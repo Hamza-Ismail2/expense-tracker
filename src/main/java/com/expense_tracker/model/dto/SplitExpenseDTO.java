@@ -19,7 +19,7 @@ public class SplitExpenseDTO {
     private BigDecimal totalAmount;
     private SplitType splitType;
     private Long paidByUserId;
-    private boolean settled;
+    private Boolean settled;
     private List<SplitParticipantDTO> participants;
 }
 

@@ -85,7 +85,9 @@ public class GoalService {
         if (dto.getName() != null) goal.setName(dto.getName());
         if (dto.getDescription() != null) goal.setDescription(dto.getDescription());
         if (dto.getTargetAmount() != null) goal.setTargetAmount(dto.getTargetAmount());
+        if (dto.getCurrentAmount() != null) goal.setCurrentAmount(dto.getCurrentAmount());
         if (dto.getTargetDate() != null) goal.setTargetDate(dto.getTargetDate());
+        if (dto.getStartDate() != null) goal.setStartDate(dto.getStartDate());
         if (dto.getStatus() != null) goal.setStatus(dto.getStatus());
         if (dto.getIcon() != null) goal.setIcon(dto.getIcon());
         if (dto.getColor() != null) goal.setColor(dto.getColor());

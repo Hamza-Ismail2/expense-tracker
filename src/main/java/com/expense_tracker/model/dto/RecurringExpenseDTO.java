@@ -23,7 +23,7 @@ public class RecurringExpenseDTO {
     private LocalDate startDate;
     private LocalDate endDate;
     private LocalDate nextOccurrence;
-    private boolean active;
+    private Boolean active;
     private Long paymentMethodId;
     private Long merchantId;
 }

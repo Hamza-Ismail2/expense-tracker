@@ -88,6 +88,7 @@ public class BudgetService {
         if (dto.getCategory() != null) budget.setCategory(dto.getCategory());
         if (dto.getPeriod() != null) budget.setPeriod(dto.getPeriod());
         if (dto.getAlertThreshold() != null) budget.setAlertThreshold(dto.getAlertThreshold());
+        if (dto.getAlertEnabled() != null) budget.setAlertEnabled(dto.getAlertEnabled());
         
         Budget updated = budgetRepository.save(budget);
         return mapToDTO(updated);
@@ -120,8 +121,8 @@ public class BudgetService {
         }
         
         LocalDate now = LocalDate.now();
-        LocalDate startDate = now.withDayOfMonth(1);
-        LocalDate endDate = now.withDayOfMonth(now.lengthOfMonth());
+        LocalDate startDate = calculatePeriodStart(budget.getPeriod(), now);
+        LocalDate endDate = calculatePeriodEnd(budget.getPeriod(), now);
         
         BigDecimal spent = expenseRepository.findByUserAndCategoryAndDateBetween(
                 user, budget.getCategory(), startDate, endDate).stream()
@@ -146,6 +147,7 @@ public class BudgetService {
                 .progressPercentage(percentage)
                 .exceeded(exceeded)
                 .alertTriggered(alertTriggered)
+                .endDate(endDate)
                 .build();
     }
     
@@ -183,8 +185,8 @@ public class BudgetService {
         List<String> alerts = new ArrayList<>();
         
         LocalDate now = LocalDate.now();
-        LocalDate startDate = now.withDayOfMonth(1);
-        LocalDate endDate = now.withDayOfMonth(now.lengthOfMonth());
+        LocalDate startDate = calculatePeriodStart(budget.getPeriod(), now);
+        LocalDate endDate = calculatePeriodEnd(budget.getPeriod(), now);
         
         BigDecimal spent = expenseRepository.findByUserAndCategoryAndDateBetween(
                 user, budget.getCategory(), startDate, endDate).stream()
@@ -206,13 +208,61 @@ public class BudgetService {
     }
     
     private BudgetDTO mapToDTO(Budget budget) {
+        // Calculate spent amount dynamically based on current period
+        LocalDate now = LocalDate.now();
+        LocalDate startDate = calculatePeriodStart(budget.getPeriod(), now);
+        LocalDate endDate = calculatePeriodEnd(budget.getPeriod(), now);
+        
+        BigDecimal spent = expenseRepository.findByUserAndCategoryAndDateBetween(
+                budget.getUser(), budget.getCategory(), startDate, endDate).stream()
+                .map(Expense::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        BigDecimal remaining = budget.getLimitAmount().subtract(spent);
+        BigDecimal percentage = budget.getLimitAmount().compareTo(BigDecimal.ZERO) > 0
+                ? spent.divide(budget.getLimitAmount(), 4, BigDecimal.ROUND_HALF_UP)
+                        .multiply(BigDecimal.valueOf(100))
+                : BigDecimal.ZERO;
+        
+        boolean exceeded = spent.compareTo(budget.getLimitAmount()) > 0;
+        
         return BudgetDTO.builder()
                 .id(budget.getId())
                 .name(budget.getName())
                 .limitAmount(budget.getLimitAmount())
+                .spentAmount(spent)
+                .remainingAmount(remaining)
+                .progressPercentage(percentage)
                 .category(budget.getCategory())
                 .period(budget.getPeriod())
+                .startDate(startDate)
+                .endDate(endDate)
+                .alertEnabled(budget.isAlertEnabled())
                 .alertThreshold(budget.getAlertThreshold())
+                .exceeded(exceeded)
                 .build();
+    }
+    
+    private LocalDate calculatePeriodStart(BudgetPeriod period, LocalDate date) {
+        return switch (period) {
+            case WEEKLY -> date.minusDays(date.getDayOfWeek().getValue() - 1);
+            case MONTHLY -> date.withDayOfMonth(1);
+            case QUARTERLY -> date.withDayOfMonth(1).minusMonths((date.getMonthValue() - 1) % 3);
+            case YEARLY -> date.withDayOfYear(1);
+            case CUSTOM -> date.withDayOfMonth(1); // Default to monthly for custom
+        };
+    }
+    
+    private LocalDate calculatePeriodEnd(BudgetPeriod period, LocalDate date) {
+        return switch (period) {
+            case WEEKLY -> date.plusDays(7 - date.getDayOfWeek().getValue());
+            case MONTHLY -> date.withDayOfMonth(date.lengthOfMonth());
+            case QUARTERLY -> {
+                LocalDate start = date.withDayOfMonth(1).minusMonths((date.getMonthValue() - 1) % 3);
+                yield start.plusMonths(3).minusDays(1);
+            }
+            case YEARLY -> date.withDayOfYear(date.lengthOfYear());
+            case CUSTOM -> date.withDayOfMonth(date.lengthOfMonth()); // Default to monthly for custom
+        };
     }
 }

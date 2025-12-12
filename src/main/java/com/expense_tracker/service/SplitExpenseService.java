@@ -107,6 +107,7 @@ public class SplitExpenseService {
         }
         
         if (dto.getSplitType() != null) splitExpense.setSplitType(dto.getSplitType());
+        if (dto.getSettled() != null) splitExpense.setSettled(dto.getSettled());
         
         SplitExpense updated = splitExpenseRepository.save(splitExpense);
         List<SplitParticipant> participants = participantRepository.findBySplitExpense(updated);

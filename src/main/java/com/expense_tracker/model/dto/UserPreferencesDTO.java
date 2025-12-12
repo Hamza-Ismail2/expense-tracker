@@ -15,15 +15,15 @@ public class UserPreferencesDTO {
     private String timezone;
     private String dateFormat;
     private String timeFormat;
-    private boolean emailNotifications;
-    private boolean pushNotifications;
-    private boolean budgetAlerts;
-    private boolean goalReminders;
-    private boolean weeklyReports;
-    private boolean monthlyReports;
+    private Boolean emailNotifications;
+    private Boolean pushNotifications;
+    private Boolean budgetAlerts;
+    private Boolean goalReminders;
+    private Boolean weeklyReports;
+    private Boolean monthlyReports;
     private String theme;
     private String defaultView;
-    private boolean showBalance;
-    private boolean showInsights;
+    private Boolean showBalance;
+    private Boolean showInsights;
 }
 

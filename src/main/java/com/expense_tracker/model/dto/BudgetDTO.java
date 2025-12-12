@@ -23,9 +23,9 @@ public class BudgetDTO {
     private BudgetPeriod period;
     private LocalDate startDate;
     private LocalDate endDate;
-    private boolean alertEnabled;
+    private Boolean alertEnabled;
     private Integer alertThreshold;
-    private boolean exceeded;
+    private Boolean exceeded;
     private BigDecimal remainingAmount;
     private BigDecimal progressPercentage;
 }

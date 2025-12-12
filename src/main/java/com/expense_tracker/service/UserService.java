@@ -112,11 +112,17 @@ public class UserService {
         if (dto.getLocale() != null) prefs.setLocale(dto.getLocale());
         if (dto.getTimezone() != null) prefs.setTimezone(dto.getTimezone());
         if (dto.getDateFormat() != null) prefs.setDateFormat(dto.getDateFormat());
+        if (dto.getTimeFormat() != null) prefs.setTimeFormat(dto.getTimeFormat());
         if (dto.getTheme() != null) prefs.setTheme(dto.getTheme());
-        prefs.setEmailNotifications(dto.isEmailNotifications());
-        prefs.setPushNotifications(dto.isPushNotifications());
-        prefs.setBudgetAlerts(dto.isBudgetAlerts());
-        prefs.setWeeklyReports(dto.isWeeklyReports());
+        if (dto.getDefaultView() != null) prefs.setDefaultView(dto.getDefaultView());
+        if (dto.getEmailNotifications() != null) prefs.setEmailNotifications(dto.getEmailNotifications());
+        if (dto.getPushNotifications() != null) prefs.setPushNotifications(dto.getPushNotifications());
+        if (dto.getBudgetAlerts() != null) prefs.setBudgetAlerts(dto.getBudgetAlerts());
+        if (dto.getGoalReminders() != null) prefs.setGoalReminders(dto.getGoalReminders());
+        if (dto.getWeeklyReports() != null) prefs.setWeeklyReports(dto.getWeeklyReports());
+        if (dto.getMonthlyReports() != null) prefs.setMonthlyReports(dto.getMonthlyReports());
+        if (dto.getShowBalance() != null) prefs.setShowBalance(dto.getShowBalance());
+        if (dto.getShowInsights() != null) prefs.setShowInsights(dto.getShowInsights());
         
         UserPreferences saved = preferencesRepository.save(prefs);
         
@@ -181,11 +187,17 @@ public class UserService {
                 .locale(prefs.getLocale())
                 .timezone(prefs.getTimezone())
                 .dateFormat(prefs.getDateFormat())
+                .timeFormat(prefs.getTimeFormat())
                 .theme(prefs.getTheme())
+                .defaultView(prefs.getDefaultView())
                 .emailNotifications(prefs.isEmailNotifications())
                 .pushNotifications(prefs.isPushNotifications())
                 .budgetAlerts(prefs.isBudgetAlerts())
+                .goalReminders(prefs.isGoalReminders())
                 .weeklyReports(prefs.isWeeklyReports())
+                .monthlyReports(prefs.isMonthlyReports())
+                .showBalance(prefs.isShowBalance())
+                .showInsights(prefs.isShowInsights())
                 .build();
     }
 }
